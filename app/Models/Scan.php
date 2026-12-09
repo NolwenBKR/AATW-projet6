@@ -2,19 +2,42 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class Scan extends Model
 {
-    use HasFactory;
-
     const OWNER_COLUMN = 'id_user';
 
+    protected $table = 'scans';
+
     public $timestamps = false;
-    protected $casts = ['scanned_at' => 'datetime', 'bloque' => 'boolean'];
+
+    protected $fillable = [
+        'qr_id',
+        'scanned_at',
+        'ip_address',
+        'country',
+        'city',
+        'bloque',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'scanned_at' => 'datetime',
+            'bloque' => 'boolean',
+        ];
+    }
+
+    public function qrCode(): BelongsTo
+    {
+        return $this->belongsTo(QrCode::class, 'qr_id');
+    }
+
+    // ---- Tableau de bord (membre 9) ----
 
     public function scopeFilter($query, array $f)
     {
