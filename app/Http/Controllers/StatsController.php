@@ -15,8 +15,8 @@ class StatsController extends Controller
             'qr_id'       => 'nullable|integer',
             'from'        => 'nullable|date',
             'to'          => 'nullable|date|after_or_equal:from',
-            'country'     => 'nullable|string|max:60',
-            'city'        => 'nullable|string|max:60',
+            'country'     => 'nullable|string|max:80',
+            'city'        => 'nullable|string|max:80',
             'granularity' => 'nullable|in:day,week,month',
             'level'       => 'nullable|in:country,city',
         ]);

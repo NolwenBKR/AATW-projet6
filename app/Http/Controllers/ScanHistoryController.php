@@ -14,8 +14,8 @@ class ScanHistoryController extends Controller
             'qr_id'    => 'nullable|integer',
             'from'     => 'nullable|date',
             'to'       => 'nullable|date|after_or_equal:from',
-            'country'  => 'nullable|string|max:60',
-            'city'     => 'nullable|string|max:60',
+            'country'  => 'nullable|string|max:80',
+            'city'     => 'nullable|string|max:80',
             'ip'       => 'nullable|string|max:45',
             'per_page' => 'nullable|integer|min:5|max:100',
         ]);

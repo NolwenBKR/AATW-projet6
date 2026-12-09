@@ -16,8 +16,8 @@ class ExportController extends Controller
             'qr_id'   => 'nullable|integer',
             'from'    => 'nullable|date',
             'to'      => 'nullable|date|after_or_equal:from',
-            'country' => 'nullable|string|max:60',
-            'city'    => 'nullable|string|max:60',
+            'country' => 'nullable|string|max:80',
+            'city'    => 'nullable|string|max:80',
             'ip'      => 'nullable|string|max:45',
         ]);
 
@@ -41,7 +41,7 @@ class ExportController extends Controller
         return response()->streamDownload(function () use ($f, $user) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM UTF-8 pour Excel
-            fputcsv($out, ['Date', 'QR', 'IP', 'Pays', 'Ville'], ';');
+            fputcsv($out, ['Date', 'QR', 'IP', 'Pays', 'Ville', 'Statut'], ';');
 
             foreach (Scan::forUser($user)->filter($f)->orderByDesc('scanned_at')->cursor() as $s) {
                 fputcsv($out, [
@@ -50,6 +50,7 @@ class ExportController extends Controller
                     $s->ip_address,
                     $s->country,
                     $s->city,
+                    $s->bloque ? 'Bloqué' : 'Valide',
                 ], ';');
             }
             fclose($out);
