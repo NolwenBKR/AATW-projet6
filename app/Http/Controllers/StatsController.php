@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Scan;
-use Illuminate\Http\Request;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class StatsController extends Controller
 {
     private function filters(Request $request): array
     {
-        return $request->validate([
+        $f = $request->validate([
             'qr_id'       => 'nullable|integer',
             'from'        => 'nullable|date',
             'to'          => 'nullable|date|after_or_equal:from',
@@ -19,6 +20,18 @@ class StatsController extends Controller
             'granularity' => 'nullable|in:day,week,month',
             'level'       => 'nullable|in:country,city',
         ]);
+
+        // Un utilisateur ne peut pas demander les stats d'un QR qui n'est pas à lui
+        if (! empty($f['qr_id']) && ! Scan::ownsQr(Auth::user(), $f['qr_id'])) {
+            abort(403);
+        }
+
+        return $f;
+    }
+
+    private function base(array $f)
+    {
+        return Scan::forUser(Auth::user())->filter($f);
     }
 
     public function byPeriod(Request $request)
@@ -34,7 +47,7 @@ class StatsController extends Controller
             default => '%Y-%m-%d',
         };
 
-        $rows = Scan::filter($f)->valid()
+        $rows = $this->base($f)->valid()
             ->selectRaw("DATE_FORMAT(scanned_at, '$format') as period, COUNT(*) as total")
             ->groupBy('period')->orderBy('period')->get()
             ->pluck('total', 'period');
@@ -56,19 +69,20 @@ class StatsController extends Controller
         $f = $this->filters($request);
         $col = ($f['level'] ?? 'country') === 'city' ? 'city' : 'country';
 
-        $data = Scan::filter($f)->valid()
+        $data = $this->base($f)->valid()
             ->selectRaw("COALESCE($col, 'Inconnu') as zone, COUNT(*) as total")
             ->groupBy('zone')->orderByDesc('total')->limit(10)->get();
 
         return response()->json($data);
     }
-        public function summary(Request $request)
+
+    public function summary(Request $request)
     {
         $f = $this->filters($request);
 
         return response()->json([
-            'valides' => Scan::filter($f)->where('bloque', false)->count(),
-            'bloques' => Scan::filter($f)->where('bloque', true)->count(),
+            'valides' => $this->base($f)->where('bloque', false)->count(),
+            'bloques' => $this->base($f)->where('bloque', true)->count(),
         ]);
     }
 }
