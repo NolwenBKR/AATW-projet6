@@ -1,58 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AATW – Projet 6 : plateforme de génération et gestion de QR codes
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Projet web IFRI 2025 (groupe de 10). Stack : **Laravel 13 (PHP 8.3+) + MySQL**.
 
-## About Laravel
+## Fonctionnalités
+- Génération de QR codes (URL, texte, vCard, WiFi, e-mail) et personnalisation
+- Quota de scans par QR code, avec statut ACTIF / INACTIF / EXPIRE
+- Historique des scans : période, zone géographique, adresse IP, statut (valide / bloqué)
+- Tableau de bord, statistiques, exports CSV et PDF
+- Comptes utilisateurs (inscription, connexion, rôles UTILISATEUR / ADMIN)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prérequis
+PHP 8.3 ou plus, Composer, MySQL 8, Node.js + npm, Git. Sous Windows, **Laragon** fournit tout sauf Node.js.
+Laragon doit être démarré (MySQL activé) avant de travailler.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Installation
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/issaridwane29-spec/AATW-projet6.git
+cd AATW-projet6
+git checkout develop
+composer install
+copy .env.example .env        # Linux/Mac : cp .env.example .env
+php artisan key:generate
+npm install
+npm run build                 # nécessaire pour la page d'accueil (@vite)
+php artisan migrate           # répondre "yes" si Laravel propose de créer la base qr_platform
+php artisan db:seed --class=AdminSeeder
+php artisan serve
 ```
+Le site est alors sur http://127.0.0.1:8000.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Le fichier `.env` (mots de passe) n'est **jamais** envoyé sur GitHub : chacun a le sien. La base doit être
+MySQL : le trigger de quota ne fonctionne pas sous SQLite.
 
-## Contributing
+**Compte administrateur de départ** (développement uniquement) : `admin@example.com` / `ChangeMe#2026`.
+À changer avant toute mise en ligne.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Organisation Git
+- `main` : version stable, mise à jour uniquement depuis `develop` aux dates de livraison
+- `develop` : intégration, **toutes les pull requests visent `develop`**
+- `feature/<nom>` : une branche par fonctionnalité
+- Détails dans [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Documentation
+Les diagrammes UML (cas d'utilisation, classes, MCD) sont dans le dossier `Analyse UML/`.
