@@ -12,3 +12,4 @@ Route::get('/q/{code_court}', [ScanController::class, 'redirect'])
     ->name('qr.redirect');
 Route::get('/qr/{code_court}/{format}', [\App\Http\Controllers\QrImageController::class, 'telecharger'])
     ->where('format', 'png|svg|pdf');
+require __DIR__. '/auth.php';

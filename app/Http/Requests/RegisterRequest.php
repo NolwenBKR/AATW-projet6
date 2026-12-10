@@ -6,29 +6,26 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
 /*
- * Valide les données du formulaire d'inscription AVANT d'entrer dans le contrôleur.
- * Si une règle échoue, Laravel renvoie automatiquement l'utilisateur au formulaire
- * avec les messages d'erreur ($errors dans la vue).
+ * Valide le formulaire d'inscription AVANT d'entrer dans le contrôleur.
+ * Si une règle échoue, Laravel renvoie l'utilisateur au formulaire avec les erreurs.
+ *
+ * Remarque : le champ du formulaire s'appelle "password" (nom imposé par la règle
+ * 'confirmed' et par Laravel) ; il est enregistré dans la colonne "mot_de_passe".
  */
 class RegisterRequest extends FormRequest
 {
-    // Qui a le droit d'envoyer ce formulaire ? Tout le monde (c'est une inscription).
     public function authorize(): bool
     {
-        return true;
+        return true; // formulaire public
     }
 
     public function rules(): array
     {
         return [
-            // Nom obligatoire, texte, 255 caractères maximum.
-            'name'     => ['required', 'string', 'max:255'],
-
-            // Email obligatoire, format valide, unique dans la table users.
-            'email'    => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
-
-            // Mot de passe : obligatoire, doit être répété dans le champ "password_confirmation"
-            // (règle 'confirmed'), minimum 8 caractères avec lettres, majuscules/minuscules et chiffres.
+            'nom'      => ['required', 'string', 'max:100'],
+            // unique:utilisateur,email => l'email ne doit pas déjà exister dans la table "utilisateur"
+            'email'    => ['required', 'email:rfc', 'max:150', 'unique:utilisateur,email'],
+            // Minimum 8 caractères avec lettres, majuscules/minuscules et chiffres.
             'password' => ['required', 'confirmed', Password::min(8)->letters()->mixedCase()->numbers()],
         ];
     }
