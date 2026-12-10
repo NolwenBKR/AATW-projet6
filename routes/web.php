@@ -27,3 +27,5 @@ Route::middleware('auth')->prefix('dashboard')->group(function () {
     Route::get('/scans',           [ScanHistoryController::class, 'index']);
     Route::get('/scans/export',    [ExportController::class, 'export']);
 });
+
+require __DIR__.'/auth.php';
