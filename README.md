@@ -24,6 +24,7 @@ php artisan key:generate
 npm install
 npm run build                 # nécessaire pour la page d'accueil (@vite)
 php artisan migrate           # répondre "yes" si Laravel propose de créer la base qr_platform
+# Avant la ligne suivante : renseigner ADMIN_PASSWORD dans .env (voir plus bas)
 php artisan db:seed --class=AdminSeeder
 php artisan serve
 ```
@@ -32,8 +33,15 @@ Le site est alors sur http://127.0.0.1:8000.
 Le fichier `.env` (mots de passe) n'est **jamais** envoyé sur GitHub : chacun a le sien. La base doit être
 MySQL : le trigger de quota ne fonctionne pas sous SQLite.
 
-**Compte administrateur de départ** (développement uniquement) : `admin@example.com` / `ChangeMe#2026`.
-À changer avant toute mise en ligne.
+**Compte administrateur** : il n'y a pas de mot de passe par défaut. Avant de lancer le seeder, ouvrez votre
+`.env` et renseignez :
+```
+ADMIN_EMAIL=admin@example.com
+ADMIN_NAME=Administrateur
+ADMIN_PASSWORD=choisissez-un-mot-de-passe-solide
+```
+Puis `php artisan config:clear` et `php artisan db:seed --class=AdminSeeder`. Si `ADMIN_PASSWORD` est vide,
+le seeder s'arrête avec un message d'erreur. Ces valeurs restent dans votre `.env` et ne sont jamais commitées.
 
 ## Organisation Git
 - `main` : version stable, mise à jour uniquement depuis `develop` aux dates de livraison
