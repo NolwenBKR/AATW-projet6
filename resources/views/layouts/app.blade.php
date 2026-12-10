@@ -10,6 +10,9 @@
 <a class="nav-item {{ request()->routeIs('qr.create') ? 'active':'' }}" href="{{ route('qr.create') }}"><span aria-hidden="true">＋</span> Créer un QR code</a>
 <a class="nav-item" href="{{ route('dashboard') }}#stats"><span aria-hidden="true">▥</span> Statistiques</a>
 <a class="nav-item" href="{{ route('dashboard') }}#history"><span aria-hidden="true">◷</span> Historique</a>
+@if(auth()->user()->isAdmin())
+<a class="nav-item {{ request()->routeIs('admin.home')?'active':'' }}" href="{{ route('admin.home') }}"><span aria-hidden="true">◎</span> Administration</a>
+@endif
 </nav>
 <div class="sidebar-bottom"><div class="side-note"><span class="eyebrow">PROJET AATW · 06</span><p>Créez, partagez et suivez vos QR codes en un seul endroit.</p></div><form action="{{ route('logout') }}" method="POST">@csrf<button type="submit" class="nav-item logout"><span aria-hidden="true">↪</span> Déconnexion</button></form></div>
 </aside>

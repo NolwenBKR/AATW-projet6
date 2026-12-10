@@ -32,6 +32,7 @@ Route::middleware($workspaceMiddleware)->prefix('dashboard')->group(function () 
     Route::post('/qr', [QrManagementController::class, 'store'])->name('qr.store');
     Route::get('/qr/{qr}/edit', [QrManagementController::class, 'edit'])->name('qr.edit');
     Route::put('/qr/{qr}', [QrManagementController::class, 'update'])->name('qr.update');
+    Route::delete('/qr/{qr}', [QrManagementController::class, 'destroy'])->name('qr.destroy');
 });
 
 require __DIR__.'/auth.php';

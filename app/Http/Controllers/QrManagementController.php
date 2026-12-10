@@ -135,6 +135,33 @@ class QrManagementController extends Controller
         return redirect()->route('qr.edit',$qr)->with('status','Modifications enregistrées.');
     }
 
+    public function destroy(Request $request, QrCode $qr)
+    {
+        $this->authorizeQr($request, $qr);
+        $request->validate(['confirm_delete' => 'accepted']);
+
+        $logo = DB::transaction(function () use ($request, $qr) {
+            $locked = QrCode::whereKey($qr->id)->lockForUpdate()->firstOrFail();
+            $this->authorizeQr($request, $locked);
+            $perso = Personnalisation::find($locked->id_perso);
+            $logo = $perso?->logo;
+            // La clé étrangère supprime les scans associés au QR.
+            $locked->delete();
+            $perso?->delete();
+            return $logo;
+        });
+
+        if ($logo && preg_match('~^qr-logos/[A-Za-z0-9]+\.(png|jpg|jpeg)$~D', $logo)) {
+            try {
+                Storage::disk('local')->delete($logo);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return redirect()->route('qr.index')->with('status', 'QR code et historique supprimés.');
+    }
+
     public function preview(Request $request, GenerateurQr $generator)
     {
         $d=$request->validate(array_merge($this->designRules(),['logo'=>'nullable|image|mimes:png,jpg,jpeg|max:1024|dimensions:max_width=1000,max_height=1000'])); $this->validateContrast($d);

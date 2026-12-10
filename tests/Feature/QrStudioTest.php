@@ -5,6 +5,7 @@ use App\Models\QrCode;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -37,6 +38,35 @@ class QrStudioTest extends TestCase
         $this->actingAs($user)->post(route('qr.store'),$this->payload($extra))->assertRedirect()->assertSessionHasNoErrors();
         return QrCode::where('id_user',$user->id_user)->latest('id')->firstOrFail();
     }
+    public function test_registration_without_email_confirmation(): void
+    {
+        if (config('qrstudio.require_email_verification')) {
+            $this->markTestSkipped('This scenario expects the default email verification policy.');
+        }
+        Notification::fake();
+        $email = Str::uuid().'@example.test';
+        $this->post(route('register'), [
+            'nom'=>'Nouveau compte', 'email'=>$email,
+            'password'=>'TestPass123!', 'password_confirmation'=>'TestPass123!',
+        ])->assertRedirect(route('dashboard'))->assertSessionHasNoErrors();
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('utilisateur', ['email'=>$email, 'role'=>'UTILISATEUR', 'email_verified_at'=>null]);
+        Notification::assertNothingSent();
+        $this->get(route('dashboard'))->assertOk();
+    }
+
+    public function test_admin_supervision_is_restricted_and_wifi_download_is_private(): void
+    {
+        $member = $this->member();
+        $wifi = $this->createQr($member, ['type'=>'WIFI', 'contenu'=>'WIFI:T:WPA;S:Test;P:secret123;;']);
+        $this->get(route('admin.home'))->assertForbidden();
+        $admin = $this->member();
+        $admin->role = User::ROLE_ADMIN;
+        $admin->save();
+        $this->actingAs($admin)->get(route('admin.home'))->assertOk()->assertSee('Supervision de la plateforme')->assertDontSee('secret123');
+        $this->get(route('qr.image', [$wifi->code_court,'svg']))->assertForbidden();
+    }
+
     public function test_creation_editing_and_ownership(): void
     {
         $a=$this->member();$b=$this->member();$qr=$this->createQr($a);
@@ -78,6 +108,21 @@ class QrStudioTest extends TestCase
         $a=$this->member();$qr=$this->createQr($a,['type'=>'WIFI','contenu'=>'WIFI:T:WPA;S:Test;P:secret123;;']);
         $this->assertSame(0,$qr->nb_scans_max);$this->get(route('qr.redirect',$qr->code_court))->assertNotFound();
     }
+    public function test_delete_requires_owner_and_confirmation(): void
+    {
+        $a = $this->member();
+        $b = $this->member();
+        $qr = $this->createQr($a);
+        $this->get(route('qr.redirect', $qr->code_court))->assertRedirect();
+        $this->actingAs($b)->delete(route('qr.destroy', $qr), ['confirm_delete' => 1])->assertForbidden();
+        $this->actingAs($a)->delete(route('qr.destroy', $qr))->assertSessionHasErrors('confirm_delete');
+        $this->delete(route('qr.destroy', $qr), ['confirm_delete' => 1])->assertRedirect(route('qr.index'));
+        $this->assertDatabaseMissing('qr_codes', ['id' => $qr->id]);
+        $this->assertDatabaseMissing('scans', ['qr_id' => $qr->id]);
+        $this->assertDatabaseMissing('personnalisation', ['id_perso' => $qr->id_perso]);
+        $this->get(route('qr.redirect', $qr->code_court))->assertNotFound();
+    }
+
     public function test_validation_and_svg_shapes(): void
     {
         $a=$this->member();$this->actingAs($a)->post(route('qr.store'),$this->payload(['contenu'=>'javascript:alert(1)']))->assertSessionHasErrors('contenu');

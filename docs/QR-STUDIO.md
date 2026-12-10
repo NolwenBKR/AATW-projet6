@@ -14,7 +14,7 @@ composer check-platform-reqs
 test -f .env || cp .env.example .env
 ```
 
-Créer une base MySQL de développement et configurer DB_CONNECTION=mysql, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME et DB_PASSWORD dans .env. Ne pas utiliser SQLite. Définir APP_URL=http://127.0.0.1:8000 et conserver une APP_KEY existante. Si APP_KEY est vide, exécuter `php artisan key:generate`.
+Créer une base MySQL de développement et configurer DB_CONNECTION=mysql, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME et DB_PASSWORD dans .env. Ne pas utiliser SQLite. Si MySQL refuse CREATE TRIGGER avec l'erreur 1419, sur un serveur local uniquement un administrateur peut relever temporairement log_bin_trust_function_creators, exécuter les migrations, puis restaurer immédiatement sa valeur précédente (ne pas accorder SUPER à l'utilisateur applicatif). Définir APP_URL=http://127.0.0.1:8000 et conserver une APP_KEY existante. Si APP_KEY est vide, exécuter `php artisan key:generate`.
 
 ```bash
 php artisan config:clear
@@ -36,6 +36,10 @@ Ouvrir http://127.0.0.1:8000 et créer un compte utilisateur. Pour un compte adm
 
 L'inscription donne accès directement au tableau de bord par défaut (`QR_REQUIRE_EMAIL_VERIFICATION=false`). Aucun lien de confirmation n'est alors envoyé et aucune adresse n'est marquée vérifiée artificiellement. Le système de vérification existant reste disponible : pour l'activer, configurer un transport mail opérationnel, définir `QR_REQUIRE_EMAIL_VERIFICATION=true` dans `.env`, puis exécuter `php artisan optimize:clear`. L'espace utilisateur, les téléchargements et l'administration exigent alors une adresse confirmée ; les liens publics de scan restent accessibles. Pour une mise en ligne publique, il est recommandé d'activer la vérification après avoir configuré l'envoi de mails. La réinitialisation du mot de passe reste indépendante et nécessite un service mail pour une utilisation réelle.
 
+## Administration et suppression
+
+La rubrique Administration est accessible aux comptes ADMIN uniquement : consultation paginée des comptes et rôles, supervision des QR et accès aux statistiques globales. La modification des rôles et la suppression des comptes ne sont pas introduites ici ; leur politique doit être définie par l'équipe. Le propriétaire d'un QR peut le supprimer définitivement après confirmation explicite : la suppression entraîne celle de ses scans et de sa personnalisation. Pour conserver l'historique, désactiver le code. Un QR Wi-Fi statique déjà diffusé reste utilisable.
+
 ## Géolocalisation facultative
 
 Le contrôleur ScanController utilise ScanLocation, service HTTPS opt-in. Le service GeoIp de l'équipe est conservé mais n'est pas appelé par cette branche. Le choix du fournisseur reste à valider avant fusion.
@@ -44,21 +48,23 @@ Par défaut, aucune IP n'est envoyée à un tiers. Si l'équipe approuve ce trai
 
 ## Tests
 
-QrStudioTest comporte six scénarios (création/édition/isolation, quotas, expiration, Wi-Fi, validation/formats, géolocalisation simulée et statistiques). Ils nécessitent une base MySQL dédiée dont le nom se termine par _test, préalablement migrée. Le test refuse une autre base. Configurer des identifiants dédiés et vérifier la base avant migration :
+QrStudioTest comporte neuf scénarios : inscription directe, supervision administrateur et accès Wi-Fi, création/édition/isolation, quotas, expiration, Wi-Fi, suppression, validation/formats, géolocalisation simulée et statistiques. Ils nécessitent une base MySQL dédiée dont le nom se termine par _test, préalablement migrée. Le test refuse une autre base. Configurer des identifiants dédiés et vérifier la base avant migration :
 
 ```bash
 APP_ENV=testing DB_CONNECTION=mysql DB_DATABASE=qr_platform_test php artisan migrate --env=testing
 DB_CONNECTION=mysql DB_DATABASE=qr_platform_test php artisan test --filter=QrStudioTest
 ```
 
-Les 16 points de recette manuelle ont été déclarés réussis par le contributeur sur son poste ; les six tests automatisés Laravel/MySQL n'ont pas été exécutés, à sa demande. La nouvelle option de vérification e-mail reste à valider. Vérifier la création de chaque type, la lecture des différents formats et styles avec et sans logo, la limite exacte des scans, la réactivation après augmentation du quota, la modification du contenu, les filtres, les exports et l'isolation entre utilisateurs. Vérifier également le responsive et les mails.
+Les 16 points de recette manuelle ont été déclarés réussis par le contributeur sur son poste ; les tests automatisés Laravel/MySQL n'ont pas été exécutés, à sa demande. Les modifications finales (vérification e-mail, suppression, administration et exports) restent à valider sur le poste de développement. Vérifier la création de chaque type, la lecture des différents formats et styles avec et sans logo, la limite exacte des scans, la réactivation après augmentation du quota, la modification du contenu, les filtres, les exports et l'isolation entre utilisateurs. Vérifier également le responsive et les mails.
+
+Les statistiques, l'historique et les exports partagent la même période par défaut (30 jours) et les mêmes filtres ; un préfixe IP est autorisé. Les exports PDF sont limités à 2 000 lignes avec indication explicite ; le CSV conserve le rapport complet.
 
 ## Limites et décisions
 
 - Le Wi-Fi est statique et ne peut pas être comptabilisé ni modifié après impression ; le lien court est bloqué pour ne pas exposer le mot de passe.
 - L'aperçu avant sauvegarde représente un exemple de design et non le lien final. Tester le QR enregistré avant diffusion.
 - Le PDF est raster, le SVG est vectoriel. Le motif carré est recommandé.
-- La suppression définitive n'est pas incluse pour préserver l'historique. La désactivation est disponible.
+- La suppression définitive efface les scans associés ; la désactivation préserve l'historique.
 - Les statistiques administrateur reprennent le périmètre global du backend d'origine ; la bibliothèque reste personnelle.
 - La vérification e-mail est facultative par configuration ; elle est désactivée par défaut. Valider le choix en équipe avant mise en production.
 - Les modifications au suivi des scans, aux statistiques et au trigger MySQL nécessitent la relecture des responsables avant la PR vers develop.

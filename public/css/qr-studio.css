@@ -4,3 +4,5 @@
 /* Accessibility: mobile navigation must not remain focusable when closed. */
 @media(max-width:850px){.sidebar:not(.open){visibility:hidden}.sidebar.open{visibility:visible;overflow-y:auto}}
 @media(max-width:360px){.type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-filter{grid-template-columns:1fr}.hero-preview{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr}}
+
+.danger-zone{margin-top:24px;border-color:#edc8ce;display:grid;gap:14px}.danger-zone h2{color:#962d3e}.danger-zone p{font-size:.85rem;margin-top:5px}.danger-zone .stack{justify-items:start}.btn-danger{background:#a92f43;color:#fff}.btn-danger:hover{background:#882334}.danger-zone .check{align-items:flex-start}
