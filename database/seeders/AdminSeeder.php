@@ -4,24 +4,33 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
-/*
- * Crée (ou met à jour) le compte administrateur de départ.
- * Lancement : php artisan db:seed --class=AdminSeeder
- */
 class AdminSeeder extends Seeder
 {
+    /**
+     * Crée (ou met à jour) le compte administrateur à partir des variables d'environnement.
+     * Lancement : php artisan db:seed --class=AdminSeeder
+     */
     public function run(): void
     {
-        // firstOrNew : on récupère l'admin s'il existe déjà, sinon on prépare un nouvel
-        // objet. Relancer le seeder ne crée donc pas de doublon.
-        $admin = User::firstOrNew(['email' => 'admin@example.com']);
+        $password = env('ADMIN_PASSWORD');
 
-        // Affectation directe : 'role' et 'email_verified_at' ne sont pas dans $fillable.
-        $admin->nom               = 'Administrateur';
-        $admin->mot_de_passe      = 'ChangeMe#2026'; // haché automatiquement (cast 'hashed')
-        $admin->role              = User::ROLE_ADMIN;
-        $admin->email_verified_at = now();           // email déjà vérifié
+        if (blank($password)) {
+            throw new RuntimeException(
+                'La variable ADMIN_PASSWORD est absente ou vide dans .env. Aucun mot de passe par défaut n\'est défini.'
+            );
+        }
+
+        $email = env('ADMIN_EMAIL', 'admin@example.com');
+        $nom = env('ADMIN_NAME', 'Administrateur');
+
+        $admin = User::firstOrNew(['email' => $email]);
+
+        $admin->nom = $nom;
+        $admin->mot_de_passe = $password; // haché automatiquement par le cast 'hashed' du modèle User
+        $admin->role = User::ROLE_ADMIN;
+        $admin->email_verified_at = $admin->email_verified_at ?? now();
         $admin->save();
     }
 }
