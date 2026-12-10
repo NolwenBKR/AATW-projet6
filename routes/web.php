@@ -9,13 +9,17 @@ use App\Http\Controllers\ScanHistoryController;
 use App\Http\Controllers\StatsController;
 use Illuminate\Support\Facades\Route;
 
+$workspaceMiddleware = config('qrstudio.require_email_verification')
+    ? ['auth', 'verified']
+    : ['auth'];
+
 Route::get('/', fn () => view('welcome'))->name('home');
 Route::get('/q/{code_court}', [ScanController::class, 'redirect'])
     ->where('code_court', '[A-Za-z0-9_-]{1,20}')->name('qr.redirect');
 Route::get('/qr/{code_court}/{format}', [QrImageController::class, 'telecharger'])
-    ->middleware('auth')->where('format', 'png|svg|pdf')->name('qr.image');
+    ->middleware($workspaceMiddleware)->where('format', 'png|svg|pdf')->name('qr.image');
 
-Route::middleware('auth')->prefix('dashboard')->group(function () {
+Route::middleware($workspaceMiddleware)->prefix('dashboard')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/stats/by-period', [StatsController::class, 'byPeriod']);
     Route::get('/stats/by-zone', [StatsController::class, 'byZone']);

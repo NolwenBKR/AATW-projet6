@@ -32,6 +32,10 @@ Ouvrir http://127.0.0.1:8000 et créer un compte utilisateur. Pour un compte adm
 - Quotas, activation/désactivation, expiration, historique, filtres, graphiques et exports.
 - Vérification des propriétaires et des types de contenus, protection des téléchargements et du contenu Wi-Fi.
 
+## Vérification de l'adresse e-mail
+
+L'inscription donne accès directement au tableau de bord par défaut (`QR_REQUIRE_EMAIL_VERIFICATION=false`). Aucun lien de confirmation n'est alors envoyé et aucune adresse n'est marquée vérifiée artificiellement. Le système de vérification existant reste disponible : pour l'activer, configurer un transport mail opérationnel, définir `QR_REQUIRE_EMAIL_VERIFICATION=true` dans `.env`, puis exécuter `php artisan optimize:clear`. L'espace utilisateur, les téléchargements et l'administration exigent alors une adresse confirmée ; les liens publics de scan restent accessibles. Pour une mise en ligne publique, il est recommandé d'activer la vérification après avoir configuré l'envoi de mails. La réinitialisation du mot de passe reste indépendante et nécessite un service mail pour une utilisation réelle.
+
 ## Géolocalisation facultative
 
 Le contrôleur ScanController utilise ScanLocation, service HTTPS opt-in. Le service GeoIp de l'équipe est conservé mais n'est pas appelé par cette branche. Le choix du fournisseur reste à valider avant fusion.
@@ -47,7 +51,7 @@ APP_ENV=testing DB_CONNECTION=mysql DB_DATABASE=qr_platform_test php artisan mig
 DB_CONNECTION=mysql DB_DATABASE=qr_platform_test php artisan test --filter=QrStudioTest
 ```
 
-Les tests Laravel/MySQL et la recette navigateur n'ont pas encore été exécutés. Vérifier la création de chaque type, la lecture des différents formats et styles avec et sans logo, la limite exacte des scans, la réactivation après augmentation du quota, la modification du contenu, les filtres, les exports et l'isolation entre utilisateurs. Vérifier également le responsive et les mails.
+Les 16 points de recette manuelle ont été déclarés réussis par le contributeur sur son poste ; les six tests automatisés Laravel/MySQL n'ont pas été exécutés, à sa demande. La nouvelle option de vérification e-mail reste à valider. Vérifier la création de chaque type, la lecture des différents formats et styles avec et sans logo, la limite exacte des scans, la réactivation après augmentation du quota, la modification du contenu, les filtres, les exports et l'isolation entre utilisateurs. Vérifier également le responsive et les mails.
 
 ## Limites et décisions
 
@@ -56,7 +60,7 @@ Les tests Laravel/MySQL et la recette navigateur n'ont pas encore été exécut�
 - Le PDF est raster, le SVG est vectoriel. Le motif carré est recommandé.
 - La suppression définitive n'est pas incluse pour préserver l'historique. La désactivation est disponible.
 - Les statistiques administrateur reprennent le périmètre global du backend d'origine ; la bibliothèque reste personnelle.
-- La vérification de l'e-mail n'est pas imposée au dashboard par les middlewares d'origine. À décider en équipe.
+- La vérification e-mail est facultative par configuration ; elle est désactivée par défaut. Valider le choix en équipe avant mise en production.
 - Les modifications au suivi des scans, aux statistiques et au trigger MySQL nécessitent la relecture des responsables avant la PR vers develop.
 
 ## Mise à jour

@@ -51,7 +51,10 @@ Route::middleware('auth')->group(function () {
 });
 
 // ---------- Exemple de zone réservée aux administrateurs ----------
-// Pour exiger aussi un email vérifié : ['auth', 'verified', 'role:ADMIN'].
-Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->group(function () {
+// Appliquer la même politique de vérification que pour l'espace utilisateur.
+$adminMiddleware = config('qrstudio.require_email_verification')
+    ? ['auth', 'verified', 'role:ADMIN']
+    : ['auth', 'role:ADMIN'];
+Route::middleware($adminMiddleware)->prefix('admin')->group(function () {
     Route::get('/', fn () => 'Espace admin')->name('admin.home');
 });
