@@ -51,6 +51,104 @@
 </div>
 
 <div class="card">
+    <h2>Mes QR codes</h2>
+
+    @if (session('success'))
+        <div style="padding: 10px; margin-bottom: 12px; background: #dcfce7; color: #166534; border-radius: 6px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div style="padding: 10px; margin-bottom: 12px; background: #fee2e2; color: #991b1b; border-radius: 6px;">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Code court</th>
+                    <th>Scans</th>
+                    <th>Quota max</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($qrCodes as $qr)
+                    <tr>
+                        <td>{{ $qr->titre }}</td>
+                        <td><code>{{ $qr->code_court }}</code></td>
+                        <td>{{ $qr->nb_scans_actuel }}</td>
+                        <td>{{ $qr->nb_scans_max > 0 ? $qr->nb_scans_max : 'Illimité (0)' }}</td>
+                        <td>
+                            <span style="font-weight: bold; color: {{ $qr->statut === 'ACTIF' ? '#16a34a' : '#dc2626' }};">
+                                {{ $qr->statut }}
+                            </span>
+                        </td>
+                        <td>
+                            <button type="button"
+                                onclick="ouvrirModalQuota({{ $qr->id }}, '{{ addslashes($qr->titre) }}', '{{ $qr->code_court }}', {{ $qr->nb_scans_actuel }}, {{ $qr->nb_scans_max }})">
+                                Ajuster le quota
+                            </button>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6">Aucun QR code trouvé.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="quotaModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:999;">
+    <div style="background:#fff; padding:20px; border-radius:8px; max-width:420px; width:90%;">
+        <h3 style="margin-top:0;">Ajuster le quota du QR code</h3>
+        <p id="quotaModalInfo" style="font-size:14px; color:#4b5563;"></p>
+
+        <form id="quotaModalForm" method="POST" action="" style="flex-direction: column;">
+            @csrf
+            @method('PATCH')
+
+            <div style="margin-bottom:14px;">
+                <label for="nb_scans_max" style="display:block; margin-bottom:6px; font-weight:bold;">
+                    Nouveau quota maximum (0 = illimité) :
+                </label>
+                <input type="number" id="nb_scans_max" name="nb_scans_max" min="0" required style="width:100%; padding:8px;">
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" onclick="fermerModalQuota()">Annuler</button>
+                <button type="submit">Enregistrer et réactiver</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function ouvrirModalQuota(id, titre, codeCourt, actuel, max) {
+        const modal = document.getElementById('quotaModal');
+        const form = document.getElementById('quotaModalForm');
+        const info = document.getElementById('quotaModalInfo');
+        const input = document.getElementById('nb_scans_max');
+
+        form.action = `/dashboard/qr-codes/${id}/quota`;
+        info.textContent = `${titre} (${codeCourt}) — Scans actuels : ${actuel}. Le statut repassera automatiquement à ACTIF.`;
+        input.value = max > actuel ? max : actuel + 1;
+        modal.style.display = 'flex';
+    }
+
+    function fermerModalQuota() {
+        document.getElementById('quotaModal').style.display = 'none';
+    }
+</script>
+
+<div class="card">
   <h3>Historique</h3>
   <button id="csv">Exporter CSV</button>
   <button id="pdf">Exporter PDF</button>
