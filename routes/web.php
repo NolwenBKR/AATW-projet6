@@ -27,6 +27,8 @@ Route::middleware('auth')->prefix('dashboard')->group(function () {
     Route::get('/stats/summary',   [StatsController::class, 'summary']);
     Route::get('/scans',           [ScanHistoryController::class, 'index']);
     Route::get('/scans/export',    [ExportController::class, 'export']);
+    // Utilisée par la fenêtre « Ajuster le quota » du tableau de bord
+    Route::patch('/qr-codes/{qr}/quota', [QrCodeController::class, 'updateQuota'])->name('dashboard.quota');
 });
 
 // Création et gestion des QR codes (utilisateur connecté)
@@ -37,8 +39,6 @@ Route::middleware('auth')->prefix('codes')->name('codes.')->group(function () {
     Route::patch('/{qr}/quota', [QrCodeController::class, 'updateQuota'])->name('quota');
     Route::patch('/{qr}/pause', [QrCodeController::class, 'togglePause'])->name('pause');
     Route::delete('/{qr}', [QrCodeController::class, 'destroy'])->name('destroy');
-    Route::patch('/qr-codes/{qrCode}/quota', [QrCodeController::class, 'updateQuota'])
-        ->name('qr-codes.quota.update');
 });
 
 require __DIR__.'/auth.php';
