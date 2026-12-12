@@ -1,69 +1,45 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tableau de bord des scans</title>
-  <style>
-    body{font-family:sans-serif;margin:20px;background:#f5f6fa}
-    .card{background:#fff;padding:16px;border-radius:8px;margin-bottom:16px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    table{width:100%;border-collapse:collapse}
-    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
-    form{display:flex;flex-wrap:wrap;gap:8px}
-    .table-wrap{overflow-x:auto}
-    @media(max-width:800px){.grid{grid-template-columns:1fr}}
-  </style>
-</head>
-<body>
-<h1>Tableau de bord des scans</h1>
+@extends('layouts.app')
+@section('titre','Tableau de bord')
+@section('contenu')
+<link rel="stylesheet" href="{{ asset('css/qr-studio-dashboard.css') }}">
+<div class="dashboard-ui">
+<div class="page-heading"><div><span class="eyebrow">VUE D’ENSEMBLE</span><h1>Tableau de bord des scans</h1><p>Suivez l’activité de vos QR codes et ajustez leurs quotas.</p></div><a class="btn" href="{{ route('codes.create') }}">＋ Nouveau QR code</a></div>
 
-<div class="card">
+<section class="card dashboard-filters"><h2>Filtres d’analyse</h2>
   <form id="filters">
-    <input type="number" name="qr_id" placeholder="ID du QR">
-    <input type="date" name="from">
-    <input type="date" name="to">
-    <select name="granularity">
+    <label>QR code (ID)<input type="number" name="qr_id" placeholder="Tous les codes"></label>
+    <label>Du<input type="date" name="from"></label>
+    <label>Au<input type="date" name="to"></label>
+    <label>Période<select name="granularity">
       <option value="day">Jour</option>
       <option value="week">Semaine</option>
       <option value="month">Mois</option>
-    </select>
-    <select name="level">
+    </select></label>
+    <label>Zone<select name="level">
       <option value="country">Par pays</option>
       <option value="city">Par ville</option>
-    </select>
-    <input type="text" name="country" placeholder="Pays">
-    <input type="text" name="ip" placeholder="IP">
-    <button type="submit">Appliquer</button>
-    <button type="button" id="reset">Réinitialiser</button>
+    </select></label>
+    <label>Pays<input type="text" name="country" placeholder="Pays"></label>
+    <label>Adresse IP<input type="text" name="ip" placeholder="IP"></label>
+    <div class="actions filter-actions"><button class="btn" type="submit">Appliquer</button>
+    <button class="btn btn-sec" type="button" id="reset">Réinitialiser</button></div>
   </form>
+</section>
+
+<div class="dashboard-metrics">
+  <article class="card metric"><span class="metric-icon">▦</span><p>QR codes</p><strong>{{ $qrCodes->count() }}</strong><small>Codes visibles dans votre espace</small></article>
+  <article class="card metric"><span class="metric-icon green">✓</span><p>Scans valides</p><strong id="validCount">0</strong><small>Selon les filtres</small></article>
+  <article class="card metric"><span class="metric-icon amber">⊘</span><p>Scans bloqués</p><strong id="blockedCount">0</strong><small>Selon les filtres</small></article>
+</div>
+
+<div class="dashboard-charts">
+  <div class="card"><h3>Scans par période (valides)</h3><div class="chart-wrap"><canvas id="periodChart" aria-label="Scans par période"></canvas></div></div>
+  <div class="card"><h3>Scans par zone (valides)</h3><div class="chart-wrap"><canvas id="zoneChart" aria-label="Scans par zone"></canvas></div></div>
 </div>
 
 <div class="card">
-  <strong>Scans valides :</strong> <span id="validCount">0</span>
-  &nbsp;|&nbsp;
-  <strong>Scans bloqués :</strong> <span id="blockedCount">0</span>
-</div>
+    <div class="section-heading"><div><h2>Mes QR codes</h2><p>Consultez les compteurs et ajustez les limites.</p></div><a href="{{ route('codes.index') }}">Voir mes codes →</a></div>
 
-<div class="grid">
-  <div class="card"><h3>Scans par période (valides)</h3><canvas id="periodChart"></canvas></div>
-  <div class="card"><h3>Scans par zone (valides)</h3><canvas id="zoneChart"></canvas></div>
-</div>
-
-<div class="card">
-    <h2>Mes QR codes</h2>
-
-    @if (session('success'))
-        <div style="padding: 10px; margin-bottom: 12px; background: #dcfce7; color: #166534; border-radius: 6px;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div style="padding: 10px; margin-bottom: 12px; background: #fee2e2; color: #991b1b; border-radius: 6px;">
-            {{ $errors->first() }}
-        </div>
-    @endif
 
     <div class="table-wrap">
         <table>
@@ -90,7 +66,7 @@
                             </span>
                         </td>
                         <td>
-                            <button type="button"
+                            <button class="btn btn-sec" type="button"
                                 onclick="ouvrirModalQuota({{ $qr->id }}, '{{ addslashes($qr->titre) }}', '{{ $qr->code_court }}', {{ $qr->nb_scans_actuel }}, {{ $qr->nb_scans_max }})">
                                 Ajuster le quota
                             </button>
@@ -123,8 +99,8 @@
             </div>
 
             <div style="display:flex; gap:10px; justify-content:flex-end;">
-                <button type="button" onclick="fermerModalQuota()">Annuler</button>
-                <button type="submit">Enregistrer et réactiver</button>
+                <button class="btn btn-sec" type="button" onclick="fermerModalQuota()">Annuler</button>
+                <button class="btn" type="submit">Enregistrer et réactiver</button>
             </div>
         </form>
     </div>
@@ -149,9 +125,9 @@
 </script>
 
 <div class="card">
-  <h3>Historique</h3>
-  <button id="csv">Exporter CSV</button>
-  <button id="pdf">Exporter PDF</button>
+  <div class="section-heading"><div><h2>Historique des scans</h2><p>Consultez les interactions et exportez vos résultats.</p></div><div class="actions">
+  <button class="btn btn-sec" id="csv">↓ Exporter CSV</button>
+  <button class="btn btn-sec" id="pdf">↓ Exporter PDF</button></div></div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Date</th><th>QR</th><th>IP</th><th>Pays</th><th>Ville</th><th>Statut</th></tr></thead>
@@ -159,11 +135,12 @@
     </table>
   </div>
   <p id="empty" style="display:none">Aucun scan trouvé.</p>
-  <button id="prev">Précédent</button>
+  <div class="pager"><button class="btn btn-sec" id="prev">Précédent</button>
   <span id="pageInfo"></span>
-  <button id="next">Suivant</button>
+  <button class="btn btn-sec" id="next">Suivant</button></div>
 </div>
 
+</div>
 <script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script>
 const form = document.getElementById('filters');
@@ -245,5 +222,4 @@ document.getElementById('pdf').onclick = () => location.href = '/dashboard/scans
 
 loadAll();
 </script>
-</body>
-</html>
+@endsection
